@@ -1,15 +1,28 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" width="100%" alt="Open Source"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/header-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/header-light.svg" width="100%" alt="redyyang — Apache ShenYu Committer, presently at Tencent"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/epigraph-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/epigraph-light.svg" width="100%" alt="Epigraph"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/label-oss-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/label-oss-light.svg" width="100%" alt="Open source"></picture>
+
+<a href="https://github.com/apache/shenyu"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-shenyu-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-shenyu-light.svg" width="100%" alt="Apache ShenYu — Committer"></picture></a>
+<a href="https://github.com/opensandbox-group/OpenSandbox"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-opensandbox-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-opensandbox-light.svg" width="100%" alt="OpenSandbox — Contributor"></picture></a>
+<a href="https://github.com/TencentCloud/TencentDB-Agent-Memory"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-tencentdb-agent-memory-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-tencentdb-agent-memory-light.svg" width="100%" alt="TencentDB Agent Memory — Contributor"></picture></a>
+<a href="https://github.com/etcd-io/jetcd"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-jetcd-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/entry-jetcd-light.svg" width="100%" alt="jetcd — Contributor"></picture></a>
 
 <br>
 
-<a href="https://github.com/apache/shenyu"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/entry-shenyu-dark.svg"><img src="assets/entry-shenyu-light.svg" width="100%" alt="Apache ShenYu — Committer"></picture></a>
-<a href="https://github.com/apache/incubator-seata-go"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/entry-incubator-seata-go-dark.svg"><img src="assets/entry-incubator-seata-go-light.svg" width="100%" alt="Apache Seata-Go — Contributor"></picture></a>
-<a href="https://github.com/apache/rocketmq-dashboard"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/entry-rocketmq-dashboard-dark.svg"><img src="assets/entry-rocketmq-dashboard-light.svg" width="100%" alt="Apache RocketMQ Dashboard — Contributor"></picture></a>
-<a href="https://github.com/TencentCloud/TencentDB-Agent-Memory"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/entry-tencentdb-agent-memory-dark.svg"><img src="assets/entry-tencentdb-agent-memory-light.svg" width="100%" alt="TencentDB Agent Memory — Contributor"></picture></a>
-<a href="https://github.com/agentic-ai-java/argi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/entry-argi-dark.svg"><img src="assets/entry-argi-light.svg" width="100%" alt="ARGI — Contributor"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/label-ledger-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/label-ledger-light.svg" width="100%" alt="The ledger of days"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt=""></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/snake-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/snake-light.svg" width="100%" alt="Contribution graph being eaten by a snake"></picture>
+
+<br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/label-particulars-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/label-particulars-light.svg" width="100%" alt="Particulars"></picture>
+
+<a href="mailto:yangjj12345@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/particulars-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/particulars-light.svg" width="100%" alt="Presently at Tencent · Southwest University · yangjj12345@gmail.com"></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/footer-dark.svg"><img src="https://raw.githubusercontent.com/yangjj-iso/yangjj-iso/output/footer-light.svg" width="100%" alt=""></picture>
 
 </div>

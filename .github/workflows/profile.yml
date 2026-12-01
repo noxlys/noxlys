@@ -1,0 +1,41 @@
+name: Refresh profile
+
+on:
+  schedule:
+    - cron: "17 0 * * *"   # daily, 00:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Snake over the contribution graph
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?color_snake=#2A251F&color_dots=#F1ECE3,#E6D3C8,#CFA294,#AE6455,#8C2F2B
+            dist/snake-dark.svg?palette=github-dark&color_snake=#ECE5D6&color_dots=#1E1A15,#3D3223,#6B5733,#9C8048,#C6A66A
+
+      - name: Title page, cards and merged-PR counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/generate.py dist
+
+      - name: Publish to the output branch
+        uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: output
+          build_dir: dist
+          jekyll: false
+          commit_message: Refresh profile assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
