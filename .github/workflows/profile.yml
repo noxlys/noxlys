@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,20 +26,35 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake-light.svg?color_snake=#2A251F&color_dots=#F1ECE3,#E6D3C8,#CFA294,#AE6455,#8C2F2B
-            dist/snake-dark.svg?palette=github-dark&color_snake=#ECE5D6&color_dots=#1E1A15,#3D3223,#6B5733,#9C8048,#C6A66A
+            dist/snake-light.svg?color_snake=#B4566A&color_dots=#EEF0E7,#D2E1C5,#A8C699,#7EA273,#557D4B
+            dist/snake-dark.svg?palette=github-dark&color_snake=#E28EA1&color_dots=#1A211B,#2B4A2D,#3E6D3F,#5D9558,#8CC47E
 
       - name: Title page, cards and merged-PR counts
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/generate.py dist
 
-      - name: Publish to the output branch
-        uses: crazy-max/ghaction-github-pages@v5
-        with:
-          target_branch: output
-          build_dir: dist
-          jekyll: false
-          commit_message: Refresh profile assets
+      # Publish the SVGs to the `output` branch, then pin the README to that exact
+      # commit: commit URLs never change, so no cache can serve a stale image.
+      - name: Publish assets and pin the README to them
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bot_name="github-actions[bot]"
+          bot_mail="41898282+github-actions[bot]@users.noreply.github.com"
+          cd dist
+          git init -q -b output
+          git add -A
+          git -c user.name="$bot_name" -c user.email="$bot_mail" commit -q -m "Refresh profile assets"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
+          sha=$(git rev-parse HEAD)
+          cd ..
+          python3 scripts/generate.py --readme "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${sha}"
+          if git diff --quiet README.md; then
+            echo "README unchanged"
+          else
+            git add README.md
+            git -c user.name="$bot_name" -c user.email="$bot_mail" commit -q -m "Pin profile images to ${sha:0:7}"
+            git push -q origin HEAD:master
+          fi
