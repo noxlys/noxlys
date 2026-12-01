@@ -125,7 +125,7 @@ DRAW_CSS = """
 
 
 def header(t, year):
-    H = 380
+    H = 300
     cx = W / 2
     corners = "".join(
         f'<path d="M{x} {y - 4} L{x + 4} {y} L{x} {y + 4} L{x - 4} {y} Z" fill="{t["frame"]}"/>'
@@ -135,18 +135,18 @@ def header(t, year):
         f'<rect x="14" y="14" width="{W - 28}" height="{H - 28}" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
         + corners
         + '<g class="rise">'
-        + text(cx, 90, roman(year), 13, t["accent"], spacing=6)
-        + text(cx, 176, "redyyang", 78, t["ink"], spacing=0.5)
-        + text(cx, 226, "Apache ShenYu Committer, presently at Tencent.", 21, t["muted"], True)
+        + text(cx, 70, roman(year), 13, t["accent"], spacing=6)
+        + text(cx, 146, "redyyang", 76, t["ink"], spacing=0.5)
+        + text(cx, 188, "Apache ShenYu Committer, presently at Tencent.", 21, t["muted"], True)
         + '</g>'
-        + ornament(cx, 268, 120, t, "draw")
-        + text(cx, 316, "GATEWAYS  ·  SANDBOXES  ·  AGENT MEMORY  ·  CONSENSUS", 12, t["muted"], spacing=4)
+        + ornament(cx, 220, 120, t, "draw")
+        + text(cx, 258, "GATEWAYS  ·  SANDBOXES  ·  AGENT MEMORY  ·  CONSENSUS", 12, t["muted"], spacing=4)
     )
     return svg(H, body, "redyyang — Apache ShenYu Committer, presently at Tencent", DRAW_CSS)
 
 
 def epigraph(t):
-    H = 170
+    H = 120
     n = len(QUOTES)
     per = 6
     total = per * n
@@ -155,26 +155,26 @@ def epigraph(t):
            f"@keyframes cycle{{0%{{opacity:0}}{a:.2f}%{{opacity:1}}{b:.2f}%{{opacity:1}}"
            f"{per / total * 100:.2f}%{{opacity:0}}100%{{opacity:0}}}}"
            "@media (prefers-reduced-motion:reduce){.q{animation:none}.q0{opacity:1}}")
-    body = text(W / 2, 62, "“", 64, t["accent"], extra='opacity=".55"')
+    body = text(W / 2, 42, "“", 52, t["accent"], extra='opacity=".55"')
     for i, (q, who) in enumerate(QUOTES):
         body += (f'<g class="q q{i}" style="animation-delay:{i * per}s">'
-                 + text(W / 2, 104, q, 25, t["ink"], True)
-                 + text(W / 2, 140, "— " + who.upper(), 11.5, t["muted"], spacing=3.2)
+                 + text(W / 2, 76, q, 24, t["ink"], True)
+                 + text(W / 2, 104, "— " + who.upper(), 11.5, t["muted"], spacing=3.2)
                  + '</g>')
     return svg(H, body, "Epigraph: " + " / ".join(f"{q} — {w}" for q, w in QUOTES), css)
 
 
 def label(t, title, sub=None):
-    H = 104 if sub else 72
+    H = 76 if sub else 48
     cx = W / 2
     size, sp = 13.5, 5
     tw = caps_w(title, size, sp)
-    y = 44
+    y = 30
     body = (f'<line x1="{cx - tw / 2 - 86}" y1="{y - 4.5}" x2="{cx - tw / 2 - 22}" y2="{y - 4.5}" stroke="{t["frame"]}"/>'
             f'<line x1="{cx + tw / 2 + 22}" y1="{y - 4.5}" x2="{cx + tw / 2 + 86}" y2="{y - 4.5}" stroke="{t["frame"]}"/>'
             + text(cx, y, title, size, t["ink"], spacing=sp))
     if sub:
-        body += text(cx, 78, sub, 16, t["muted"], True)
+        body += text(cx, 60, sub, 16, t["muted"], True)
     return svg(H, body, title.title())
 
 
@@ -191,7 +191,7 @@ def merged_count(repo):
 
 
 def entry(t, i, p, count, last):
-    H = 118
+    H = 88
     nx, tx, rx = 72, 104, W - 24
     title_size = 29
     role = p["role"].upper()
@@ -200,24 +200,24 @@ def entry(t, i, p, count, last):
     lead_end = rx - caps_w(role, role_size, role_sp) - 14
     leader = ""
     if lead_end - title_end > 20:
-        leader = (f'<line x1="{title_end}" y1="46" x2="{lead_end}" y2="46" stroke="{t["frame"]}" '
+        leader = (f'<line x1="{title_end}" y1="32" x2="{lead_end}" y2="32" stroke="{t["frame"]}" '
                   f'stroke-width="1.4" stroke-dasharray="0.1 6" stroke-linecap="round"/>')
     role_fill = t["accent"] if p["role"] == "Committer" else t["muted"]
-    body = (text(nx, 50, NUMERALS[i] + ".", 20, t["accent"], anchor="end")
-            + text(tx, 50, p["name"], title_size, t["ink"], anchor="start")
+    body = (text(nx, 36, NUMERALS[i] + ".", 20, t["accent"], anchor="end")
+            + text(tx, 36, p["name"], title_size, t["ink"], anchor="start")
             + leader
-            + text(rx, 50, role, role_size, role_fill, spacing=role_sp, anchor="end")
-            + text(tx, 84, p["desc"], 17, t["muted"], True, anchor="start"))
+            + text(rx, 36, role, role_size, role_fill, spacing=role_sp, anchor="end")
+            + text(tx, 66, p["desc"], 17, t["muted"], True, anchor="start"))
     if count:
         noun = "pull request" if count == 1 else "pull requests"
-        body += text(rx, 84, f"{count} merged {noun}", 14, t["accent"], True, anchor="end")
+        body += text(rx, 66, f"{count} merged {noun}", 14, t["accent"], True, anchor="end")
     if not last:
         body += f'<line x1="{tx}" y1="{H - 0.5}" x2="{rx}" y2="{H - 0.5}" stroke="{t["rule"]}"/>'
     return svg(H, body, f'{NUMERALS[i]}. {p["name"]} — {p["role"]}')
 
 
 def particulars(t):
-    H = 160
+    H = 116
     col = W / len(PARTICULARS)
     body = (f'<line x1="0" y1="1" x2="{W}" y2="1" stroke="{t["frame"]}"/>'
             f'<line x1="0" y1="6" x2="{W}" y2="6" stroke="{t["frame"]}" stroke-width=".6"/>'
@@ -226,18 +226,18 @@ def particulars(t):
     for i, (cap, main) in enumerate(PARTICULARS):
         cx = col * i + col / 2
         if i:
-            body += f'<line x1="{col * i}" y1="48" x2="{col * i}" y2="{H - 48}" stroke="{t["rule"]}"/>'
+            body += f'<line x1="{col * i}" y1="32" x2="{col * i}" y2="{H - 32}" stroke="{t["rule"]}"/>'
         size = 24 if len(main) < 16 else 20
-        body += (text(cx, 66, cap, 11.5, t["accent"], spacing=3.5)
-                 + text(cx, 108, main, size, t["ink"]))
+        body += (text(cx, 46, cap, 11.5, t["accent"], spacing=3.5)
+                 + text(cx, 84, main, size, t["ink"]))
     return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m in PARTICULARS))
 
 
 def footer(t, today):
-    H = 120
+    H = 72
     date = f"{today.day} {MONTHS[today.month - 1]} {roman(today.year)}"
-    body = (ornament(W / 2, 40, 60, t)
-            + text(W / 2, 86, f"Set in Iowan Old Style  ·  refreshed daily  ·  last on {date}",
+    body = (ornament(W / 2, 22, 60, t)
+            + text(W / 2, 56, f"Set in Iowan Old Style  ·  refreshed daily  ·  last on {date}",
                    13.5, t["muted"], True))
     return svg(H, body, f"Refreshed {today.isoformat()}")
 
@@ -288,21 +288,13 @@ def build_readme(base):
 {pic("epigraph", "Epigraph")}
 
 {pic("label-oss", "Open source")}
-
 {entries}
 
-<br>
-
 {pic("label-ledger", "The ledger of days")}
-
 {snake}
 
-<br>
-
 {pic("label-particulars", "Particulars")}
-
 <a href="mailto:{EMAIL}">{pic("particulars", f"Presently at Tencent · Southwest University · {EMAIL}")}</a>
-
 {pic("footer", "")}
 
 </div>
