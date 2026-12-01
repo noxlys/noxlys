@@ -18,15 +18,14 @@ OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "yangjj-iso")
 ASSET_BASE = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/output"
 EMAIL = "yangjj12345@gmail.com"
 
-CJK = "'Songti SC','STSong','SimSun','Noto Serif CJK SC','Source Han Serif SC',serif"
 SERIF = ("'Iowan Old Style','Baskerville','Palatino Linotype',Palatino,'Book Antiqua',"
-         "Georgia,'Times New Roman'," + CJK)
+         "Georgia,'Times New Roman',serif")
 
 THEMES = {
     "light": dict(ink="#2A251F", muted="#6B6257", rule="#E2DACB", frame="#B9AD98",
-                  paper="#FBF8F1", accent="#8C2F2B", seal="#B5382C"),
+                  paper="#FBF8F1", accent="#8C2F2B"),
     "dark": dict(ink="#ECE5D6", muted="#A39A8A", rule="#332E27", frame="#5E5446",
-                 paper="#15120F", accent="#C6A66A", seal="#A8392E"),
+                 paper="#15120F", accent="#C6A66A"),
 }
 
 PROJECTS = [
@@ -48,9 +47,9 @@ QUOTES = [
 ]
 
 PARTICULARS = [
-    ("PRESENTLY", "Tencent", "腾讯"),
-    ("UNIVERSITY", "Southwest University", "西南大学"),
-    ("CORRESPONDENCE", EMAIL, "欢迎来信"),
+    ("PRESENTLY", "Tencent"),
+    ("UNIVERSITY", "Southwest University"),
+    ("CORRESPONDENCE", EMAIL),
 ]
 
 W = 960
@@ -117,27 +116,12 @@ DRAW_CSS = """
 .draw .l{stroke-dasharray:140;stroke-dashoffset:140;animation:draw 1.6s .5s ease-out forwards}
 .draw .g{opacity:0;animation:fade .8s 1.6s ease-out forwards}
 .rise{opacity:0;animation:rise 1.1s .1s ease-out forwards}
-.stamp{opacity:0;transform-origin:860px 290px;animation:stamp .5s 2.1s cubic-bezier(.3,1.6,.6,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-6deg)}to{opacity:.92;transform:scale(1) rotate(-6deg)}}
-@media (prefers-reduced-motion:reduce){.draw .l,.draw .g,.rise,.stamp{animation:none;opacity:1;stroke-dashoffset:0}
-.stamp{opacity:.92;transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.draw .l,.draw .g,.rise{animation:none;opacity:1;stroke-dashoffset:0}}
 """
 
-
-def seal(cx, cy, t):
-    s = 62
-    x, y = cx - s / 2, cy - s / 2
-    seal_font = "'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif"
-    return (f'<g class="stamp">'
-            f'<rect x="{x}" y="{y}" width="{s}" height="{s}" rx="5" fill="{t["seal"]}"/>'
-            f'<rect x="{x + 4}" y="{y + 4}" width="{s - 8}" height="{s - 8}" rx="3" fill="none" '
-            f'stroke="#FBF3EA" stroke-width="1.3" opacity=".9"/>'
-            + text(cx, cy - 4, "開", 23, "#FBF3EA", weight=700, family=seal_font)
-            + text(cx, cy + 21, "源", 23, "#FBF3EA", weight=700, family=seal_font)
-            + '</g>')
 
 
 def header(t, year):
@@ -157,7 +141,6 @@ def header(t, year):
         + '</g>'
         + ornament(cx, 268, 120, t, "draw")
         + text(cx, 316, "GATEWAYS  ·  SANDBOXES  ·  AGENT MEMORY  ·  CONSENSUS", 12, t["muted"], spacing=4)
-        + seal(860, 290, t)
     )
     return svg(H, body, "redyyang — Apache ShenYu Committer, presently at Tencent", DRAW_CSS)
 
@@ -234,21 +217,20 @@ def entry(t, i, p, count, last):
 
 
 def particulars(t):
-    H = 196
+    H = 160
     col = W / len(PARTICULARS)
     body = (f'<line x1="0" y1="1" x2="{W}" y2="1" stroke="{t["frame"]}"/>'
             f'<line x1="0" y1="6" x2="{W}" y2="6" stroke="{t["frame"]}" stroke-width=".6"/>'
             f'<line x1="0" y1="{H - 6}" x2="{W}" y2="{H - 6}" stroke="{t["frame"]}" stroke-width=".6"/>'
             f'<line x1="0" y1="{H - 1}" x2="{W}" y2="{H - 1}" stroke="{t["frame"]}"/>')
-    for i, (cap, main, zh) in enumerate(PARTICULARS):
+    for i, (cap, main) in enumerate(PARTICULARS):
         cx = col * i + col / 2
         if i:
             body += f'<line x1="{col * i}" y1="48" x2="{col * i}" y2="{H - 48}" stroke="{t["rule"]}"/>'
         size = 24 if len(main) < 22 else 19
         body += (text(cx, 66, cap, 11.5, t["accent"], spacing=3.5)
-                 + text(cx, 110, main, size, t["ink"])
-                 + text(cx, 144, zh, 15, t["muted"], spacing=5))
-    return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m, _ in PARTICULARS))
+                 + text(cx, 108, main, size, t["ink"]))
+    return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m in PARTICULARS))
 
 
 def footer(t, today):
