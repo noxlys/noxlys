@@ -1,21 +1,53 @@
 <div align="center">
 
-# `yangjj-iso`
+<br>
 
-**Backend ⚡ Distributed Systems ⚡ AI Agents**
+<h1>redyyang</h1>
 
-[![ShenYu](https://img.shields.io/badge/Apache_ShenYu-Open_Source-D22128?style=for-the-badge&logo=apache)](https://github.com/apache/shenyu)
-[![Seata-Go](https://img.shields.io/badge/Seata--Go-Contributor-D22128?style=for-the-badge&logo=apache)](https://github.com/apache/incubator-seata-go)
-[![RocketMQ](https://img.shields.io/badge/RocketMQ-Dashboard-D22128?style=for-the-badge&logo=apache)](https://github.com/apache/rocketmq-dashboard)
+<sub>BACKEND &nbsp;·&nbsp; DISTRIBUTED SYSTEMS &nbsp;·&nbsp; AI AGENTS</sub>
 
-[![TencentDB Agent Memory](https://img.shields.io/badge/TencentDB-Agent_Memory-0052D9?style=for-the-badge&logo=tencentqq)](https://github.com/TencentCloud/TencentDB-Agent-Memory)
-[![ARGI](https://img.shields.io/badge/ARGI-AI_Agents-7C3AED?style=for-the-badge&logo=github)](https://github.com/agentic-ai-java/argi)
+<br><br>
 
-<img src="https://skillicons.dev/icons?i=java,python,go,spring,docker,redis,mysql,kafka&theme=dark" />
+Apache ShenYu Committer &nbsp;/&nbsp; Southwest University
 
-[![GitHub](https://img.shields.io/badge/GitHub-yangjj--iso-181717?style=flat-square&logo=github)](https://github.com/yangjj-iso)
-[![Email](https://img.shields.io/badge/Email-Contact-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:yangjj1235@163.com)
+<br>
 
-<img src="https://github-readme-stats.vercel.app/api?username=yangjj-iso&show_icons=true&hide_border=true&theme=transparent" height="160" />
+</div>
+
+---
+
+<br>
+
+#### Open Source
+
+**[Apache ShenYu](https://github.com/apache/shenyu)** &nbsp;— &nbsp;Committer · Java-native API gateway<br>
+**[Apache Seata-Go](https://github.com/apache/incubator-seata-go)** &nbsp;— &nbsp;Contributor · Distributed transactions<br>
+**[Apache RocketMQ Dashboard](https://github.com/apache/rocketmq-dashboard)** &nbsp;— &nbsp;Contributor · Messaging observability<br>
+**[TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)** &nbsp;— &nbsp;Contributor · Long-term memory for agents<br>
+**[ARGI](https://github.com/agentic-ai-java/argi)** &nbsp;— &nbsp;Contributor · Agent runtime & graph intelligence
+
+<br>
+
+#### Selected Work
+
+**[TurnForge](https://github.com/yangjj-iso/TurnForge)** &nbsp;— &nbsp;Java agent runtime with durable sessions, bounded tool harness and replayable SSE<br>
+**[OrchFlow](https://github.com/yangjj-iso/OrchFlow)** &nbsp;— &nbsp;Visual workflow orchestration for LLM agents<br>
+**[CloudChunk](https://github.com/yangjj-iso/Cloud-Storage)** &nbsp;— &nbsp;AI-native cloud storage: resumable upload, dedup, semantic search<br>
+**[bullet-okr-skills](https://github.com/yangjj-iso/bullet-okr-skills)** &nbsp;— &nbsp;A Codex skill that turns engineering work into OKR-driven resume bullets<br>
+**[codecv-export](https://github.com/yangjj-iso/codecv-export)** &nbsp;— &nbsp;Clean A4 PDF export for CodeCV resumes
+
+<br>
+
+#### Stack
+
+Java &nbsp;·&nbsp; Go &nbsp;·&nbsp; Python &nbsp;&nbsp;/&nbsp;&nbsp; Spring &nbsp;·&nbsp; Kafka &nbsp;·&nbsp; RocketMQ &nbsp;·&nbsp; Redis &nbsp;·&nbsp; MySQL &nbsp;·&nbsp; Docker
+
+<br>
+
+---
+
+<div align="center">
+
+<sub><a href="mailto:yangjj1235@163.com">yangjj1235@163.com</a></sub>
 
 </div>
