@@ -227,7 +227,7 @@ def particulars(t):
         cx = col * i + col / 2
         if i:
             body += f'<line x1="{col * i}" y1="48" x2="{col * i}" y2="{H - 48}" stroke="{t["rule"]}"/>'
-        size = 24 if len(main) < 22 else 19
+        size = 24 if len(main) < 16 else 20
         body += (text(cx, 66, cap, 11.5, t["accent"], spacing=3.5)
                  + text(cx, 108, main, size, t["ink"]))
     return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m in PARTICULARS))
@@ -268,15 +268,19 @@ def build_assets(out):
 
 
 def build_readme(base):
+    # A fresh query string on every README rebuild makes GitHub's CDN and image
+    # proxy fetch new copies instead of serving stale cached ones.
+    v = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+
     def pic(name, alt):
-        return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}/{name}-dark.svg">'
-                f'<img src="{base}/{name}-light.svg" width="100%" alt="{escape(alt)}"></picture>')
+        return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}/{name}-dark.svg?v={v}">'
+                f'<img src="{base}/{name}-light.svg?v={v}" width="100%" alt="{escape(alt)}"></picture>')
 
     entries = "\n".join(
         f'<a href="https://github.com/{p["repo"]}">{pic("entry-" + slug(p), p["name"] + " — " + p["role"])}</a>'
         for p in PROJECTS)
-    snake = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}/snake-dark.svg">'
-             f'<img src="{base}/snake-light.svg" width="100%" alt="Contribution graph being eaten by a snake"></picture>')
+    snake = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}/snake-dark.svg?v={v}">'
+             f'<img src="{base}/snake-light.svg?v={v}" width="100%" alt="Contribution graph being eaten by a snake"></picture>')
     readme = f"""<div align="center">
 
 {pic("header", "redyyang — Apache ShenYu Committer, presently at Tencent")}
