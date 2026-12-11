@@ -18,7 +18,7 @@ from xml.sax.saxutils import escape
 
 OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "yangjj-iso")
 ASSET_BASE = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/output"
-EMAIL = "yangjj12345@gmail.com"
+EMAIL = "yangjj12356@gmail.com"
 
 SERIF = ("'Iowan Old Style','Baskerville','Palatino Linotype',Palatino,'Book Antiqua',"
          "Georgia,'Times New Roman',serif")
