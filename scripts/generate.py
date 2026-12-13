@@ -223,34 +223,34 @@ PETALS = [  # x, start y, duration, delay (negative = already falling on load)
 
 # ---------------------------------------------------------------- sections
 def header(t, year):
-    H = 300
+    H = 196
     cx = W / 2
     petals = "".join(
         f'<ellipse class="petal" cx="{x}" cy="{y}" rx="4" ry="6.5" fill="{t["petal"]}" '
         f'style="animation-duration:{d}s;animation-delay:{dl}s"/>' for x, y, d, dl in PETALS)
     body = (
-        '<defs><clipPath id="c"><rect x="1" y="1" width="958" height="298" rx="6"/></clipPath></defs>'
+        '<defs><clipPath id="c"><rect x="1" y="1" width="958" height="194" rx="6"/></clipPath></defs>'
         f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="6" fill="{t["paper"]}" stroke="{t["frame"]}"/>'
         f'<rect x="12" y="12" width="{W - 24}" height="{H - 24}" rx="3" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
         '<g clip-path="url(#c)">'
-        f'<g transform="translate(4 4)">{sprig(t, 0)}</g>'
-        f'<g transform="translate({W - 4} {H - 4}) rotate(180)">{sprig(t, .4)}</g>'
-        f'<g transform="translate({W - 4} 4) scale(-.62 .62)">{sprig(t, .8)}</g>'
-        f'<g transform="translate(4 {H - 4}) scale(.62 -.62)">{sprig(t, 1.0)}</g>'
+        f'<g transform="translate(4 4) scale(.5)">{sprig(t, 0)}</g>'
+        f'<g transform="translate({W - 4} {H - 4}) rotate(180) scale(.5)">{sprig(t, .4)}</g>'
+        f'<g transform="translate({W - 4} 4) scale(-.5 .5)">{sprig(t, .8)}</g>'
+        f'<g transform="translate(4 {H - 4}) scale(.5 -.5)">{sprig(t, 1.0)}</g>'
         f'{petals}</g>'
         '<g class="rise">'
-        + text(cx, 70, roman(year), 13, t["accent"], spacing=6)
-        + text(cx, 146, "redyyang", 76, t["ink"], spacing=0.5)
-        + text(cx, 188, "Apache ShenYu Committer, presently at Tencent.", 21, t["muted"], True)
+        + text(cx, 42, roman(year), 12, t["accent"], spacing=6)
+        + text(cx, 98, "redyyang", 60, t["ink"], spacing=0.5)
+        + text(cx, 130, "Apache ShenYu Committer, presently at Tencent.", 19, t["muted"], True)
         + '</g>'
-        + ornament(cx, 220, 120, t, "draw")
-        + text(cx, 258, "GATEWAYS  ·  SANDBOXES  ·  AGENT MEMORY  ·  CONSENSUS", 12, t["muted"], spacing=4)
+        + ornament(cx, 152, 100, t, "draw")
+        + text(cx, 176, "GATEWAYS  ·  SANDBOXES  ·  AGENT MEMORY  ·  CONSENSUS", 11, t["muted"], spacing=4)
     )
     return svg(H, body, "redyyang — Apache ShenYu Committer, presently at Tencent", ANIM_CSS)
 
 
 def epigraph(t):
-    H = 120
+    H = 74
     n = len(QUOTES)
     per = 6
     total = per * n
@@ -259,22 +259,21 @@ def epigraph(t):
            f"@keyframes cycle{{0%{{opacity:0}}{a:.2f}%{{opacity:1}}{b:.2f}%{{opacity:1}}"
            f"{per / total * 100:.2f}%{{opacity:0}}100%{{opacity:0}}}}"
            "@media (prefers-reduced-motion:reduce){.q{animation:none}.q0{opacity:1}}")
-    body = (leaf(W / 2 - 8, 30, 15, 200, t) + leaf(W / 2 + 8, 30, 15, -20, t)
-            + flower(W / 2, 30, 9, t, cls=""))
+    body = ""
     for i, (q, who) in enumerate(QUOTES):
         body += (f'<g class="q q{i}" style="animation-delay:{i * per}s">'
-                 + text(W / 2, 76, q, 24, t["ink"], True)
-                 + text(W / 2, 104, "— " + who.upper(), 11.5, t["muted"], spacing=3.2)
+                 + text(W / 2, 36, q, 22, t["ink"], True)
+                 + text(W / 2, 60, "— " + who.upper(), 11, t["muted"], spacing=3.2)
                  + '</g>')
     return svg(H, body, "Epigraph: " + " / ".join(f"{q} — {w}" for q, w in QUOTES), css)
 
 
 def label(t, title, sub=None):
-    H = 76 if sub else 48
+    H = 62 if sub else 40
     cx = W / 2
     size, sp = 13.5, 5
     tw = caps_w(title, size, sp)
-    y = 30
+    y = 26
     ly = y - 4.5
     body = ""
     for sgn in (-1, 1):
@@ -284,7 +283,7 @@ def label(t, title, sub=None):
                  + leaf(x1 - sgn * 14, ly, 9, (0 if sgn > 0 else 180) + 36, t, dark=True))
     body += text(cx, y, title, size, t["ink"], spacing=sp)
     if sub:
-        body += text(cx, 60, sub, 16, t["muted"], True)
+        body += text(cx, 52, sub, 15, t["muted"], True)
     return svg(H, body, title.title())
 
 
@@ -301,33 +300,33 @@ def merged_count(repo):
 
 
 def entry(t, i, p, count, last):
-    H = 88
+    H = 62
     nx, tx, rx = 72, 104, W - 24
-    title_size = 29
+    title_size = 25
     role = p["role"].upper()
-    role_sp, role_size = 3, 12.5
+    role_sp, role_size = 3, 11.5
     title_end = tx + serif_w(p["name"], title_size) + 22
     lead_end = rx - caps_w(role, role_size, role_sp) - 14
     leader = ""
     if lead_end - title_end > 20:
-        leader = (f'<line x1="{f2(title_end)}" y1="32" x2="{f2(lead_end)}" y2="32" stroke="{t["frame"]}" '
+        leader = (f'<line x1="{f2(title_end)}" y1="25" x2="{f2(lead_end)}" y2="25" stroke="{t["frame"]}" '
                   f'stroke-width="1.4" stroke-dasharray="0.1 6" stroke-linecap="round"/>')
     role_fill = t["accent"] if p["role"] == "Committer" else t["muted"]
-    body = (text(nx, 36, NUMERALS[i] + ".", 20, t["accent"], anchor="end")
-            + text(tx, 36, p["name"], title_size, t["ink"], anchor="start")
+    body = (text(nx, 29, NUMERALS[i] + ".", 17, t["accent"], anchor="end")
+            + text(tx, 29, p["name"], title_size, t["ink"], anchor="start")
             + leader
-            + text(rx, 36, role, role_size, role_fill, spacing=role_sp, anchor="end")
-            + text(tx, 66, p["desc"], 17, t["muted"], True, anchor="start"))
+            + text(rx, 29, role, role_size, role_fill, spacing=role_sp, anchor="end")
+            + text(tx, 51, p["desc"], 15.5, t["muted"], True, anchor="start"))
     if count:
         noun = "pull request" if count == 1 else "pull requests"
-        body += text(rx, 66, f"{count} merged {noun}", 14, t["accent"], True, anchor="end")
+        body += text(rx, 51, f"{count} merged {noun}", 13, t["accent"], True, anchor="end")
     if not last:
         body += f'<line x1="{tx}" y1="{H - 0.5}" x2="{rx}" y2="{H - 0.5}" stroke="{t["rule"]}"/>'
     return svg(H, body, f'{NUMERALS[i]}. {p["name"]} — {p["role"]}')
 
 
 def particulars(t):
-    H = 116
+    H = 78
     col = W / len(PARTICULARS)
     body = (f'<line x1="0" y1="6" x2="{W}" y2="6" stroke="{t["frame"]}"/>'
             f'<line x1="0" y1="{H - 6}" x2="{W}" y2="{H - 6}" stroke="{t["frame"]}"/>')
@@ -337,19 +336,19 @@ def particulars(t):
     for i, (cap, main) in enumerate(PARTICULARS):
         cx = col * i + col / 2
         if i:
-            body += f'<line x1="{col * i}" y1="34" x2="{col * i}" y2="{H - 34}" stroke="{t["rule"]}"/>'
-        size = 24 if len(main) < 16 else 20
-        body += (text(cx, 48, cap, 11.5, t["accent"], spacing=3.5)
-                 + text(cx, 84, main, size, t["ink"]))
+            body += f'<line x1="{col * i}" y1="22" x2="{col * i}" y2="{H - 22}" stroke="{t["rule"]}"/>'
+        size = 22 if len(main) < 16 else 19
+        body += (text(cx, 34, cap, 11, t["accent"], spacing=3.5)
+                 + text(cx, 59, main, size, t["ink"]))
     return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m in PARTICULARS))
 
 
 def footer(t, today):
-    H = 72
+    H = 54
     date = f"{today.day} {MONTHS[today.month - 1]} {roman(today.year)}"
-    body = (ornament(W / 2, 22, 60, t)
-            + text(W / 2, 58, f"Set in Iowan Old Style  ·  refreshed daily  ·  last on {date}",
-                   13.5, t["muted"], True))
+    body = (ornament(W / 2, 26, 60, t)
+            + text(W / 2, 46, f"Set in Iowan Old Style  ·  refreshed daily  ·  last on {date}",
+                   12.5, t["muted"], True))
     return svg(H, body, f"Refreshed {today.isoformat()}")
 
 
@@ -365,11 +364,10 @@ def build_assets(out):
     for th, t in THEMES.items():
         files[f"header-{th}.svg"] = header(t, today.year)
         files[f"epigraph-{th}.svg"] = epigraph(t)
-        files[f"label-oss-{th}.svg"] = label(t, "OPEN SOURCE", "Where my pull requests have found a home.")
+        files[f"label-oss-{th}.svg"] = label(t, "OPEN SOURCE")
         for i, p in enumerate(PROJECTS):
             files[f"entry-{slug(p)}-{th}.svg"] = entry(t, i, p, counts[i], i == len(PROJECTS) - 1)
-        files[f"label-ledger-{th}.svg"] = label(t, "THE LEDGER OF DAYS", "A year of commits, and a serpent with an appetite for them.")
-        files[f"label-particulars-{th}.svg"] = label(t, "PARTICULARS", "Should you wish to write.")
+        files[f"label-ledger-{th}.svg"] = label(t, "THE LEDGER OF DAYS")
         files[f"particulars-{th}.svg"] = particulars(t)
         files[f"footer-{th}.svg"] = footer(t, today)
     for name, content in files.items():
@@ -398,7 +396,6 @@ def build_readme(base):
 {pic("label-ledger", "The ledger of days")}
 {pic("snake", "Contribution graph being eaten by a snake")}
 
-{pic("label-particulars", "Particulars")}
 <a href="mailto:{EMAIL}">{pic("particulars", f"Presently at Tencent · Southwest University · {EMAIL}")}</a>
 {pic("footer", "")}
 
