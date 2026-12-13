@@ -39,8 +39,8 @@ PROJECTS = [
          desc="A secure, fast and extensible sandbox runtime for AI agents."),
     dict(name="TencentDB Agent Memory", role="Contributor", repo="TencentCloud/TencentDB-Agent-Memory",
          desc="A team-level memory hub for AI agents, shared across frameworks."),
-    dict(name="jetcd", role="Contributor", repo="etcd-io/jetcd",
-         desc="The Java client for etcd, the distributed key-value store."),
+    dict(name="OpenTelemetry Java", role="Contributor", repo="open-telemetry/opentelemetry-java",
+         desc="The Java SDK for OpenTelemetry, the observability framework."),
 ]
 
 QUOTES = [
