@@ -239,12 +239,12 @@ def header(t, year):
         f'<g transform="translate(4 {H - 4}) scale(.42 -.42)">{sprig(t, 1.0)}</g>'
         f'{petals}</g>'
         '<g class="rise">'
-        + text(cx, 78, "redyyang", 60, t["ink"], spacing=0.5)
+        + text(cx, 78, "noxlys", 60, t["ink"], spacing=0.5)
         + text(cx, 110, "Apache ShenYu Committer, presently at Tencent.", 19, t["muted"], True)
         + '</g>'
         + ornament(cx, 130, 100, t, "draw")
     )
-    return svg(H, body, "redyyang — Apache ShenYu Committer, presently at Tencent", ANIM_CSS)
+    return svg(H, body, "noxlys — Apache ShenYu Committer, presently at Tencent", ANIM_CSS)
 
 
 def epigraph(t):
@@ -374,7 +374,7 @@ def build_readme(base):
         for p in PROJECTS)
     readme = f"""<div align="center">
 
-{pic("header", "redyyang — Apache ShenYu Committer, presently at Tencent")}
+{pic("header", "noxlys — Apache ShenYu Committer, presently at Tencent")}
 
 {pic("epigraph", "Epigraph")}
 
