@@ -223,28 +223,26 @@ PETALS = [  # x, start y, duration, delay (negative = already falling on load)
 
 # ---------------------------------------------------------------- sections
 def header(t, year):
-    H = 196
+    H = 150
     cx = W / 2
     petals = "".join(
         f'<ellipse class="petal" cx="{x}" cy="{y}" rx="4" ry="6.5" fill="{t["petal"]}" '
         f'style="animation-duration:{d}s;animation-delay:{dl}s"/>' for x, y, d, dl in PETALS)
     body = (
-        '<defs><clipPath id="c"><rect x="1" y="1" width="958" height="194" rx="6"/></clipPath></defs>'
+        '<defs><clipPath id="c"><rect x="1" y="1" width="958" height="148" rx="6"/></clipPath></defs>'
         f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="6" fill="{t["paper"]}" stroke="{t["frame"]}"/>'
         f'<rect x="12" y="12" width="{W - 24}" height="{H - 24}" rx="3" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
         '<g clip-path="url(#c)">'
-        f'<g transform="translate(4 4) scale(.5)">{sprig(t, 0)}</g>'
-        f'<g transform="translate({W - 4} {H - 4}) rotate(180) scale(.5)">{sprig(t, .4)}</g>'
-        f'<g transform="translate({W - 4} 4) scale(-.5 .5)">{sprig(t, .8)}</g>'
-        f'<g transform="translate(4 {H - 4}) scale(.5 -.5)">{sprig(t, 1.0)}</g>'
+        f'<g transform="translate(4 4) scale(.42)">{sprig(t, 0)}</g>'
+        f'<g transform="translate({W - 4} {H - 4}) rotate(180) scale(.42)">{sprig(t, .4)}</g>'
+        f'<g transform="translate({W - 4} 4) scale(-.42 .42)">{sprig(t, .8)}</g>'
+        f'<g transform="translate(4 {H - 4}) scale(.42 -.42)">{sprig(t, 1.0)}</g>'
         f'{petals}</g>'
         '<g class="rise">'
-        + text(cx, 42, roman(year), 12, t["accent"], spacing=6)
-        + text(cx, 98, "redyyang", 60, t["ink"], spacing=0.5)
-        + text(cx, 130, "Apache ShenYu Committer, presently at Tencent.", 19, t["muted"], True)
+        + text(cx, 78, "redyyang", 60, t["ink"], spacing=0.5)
+        + text(cx, 110, "Apache ShenYu Committer, presently at Tencent.", 19, t["muted"], True)
         + '</g>'
-        + ornament(cx, 152, 100, t, "draw")
-        + text(cx, 176, "GATEWAYS  ·  SANDBOXES  ·  AGENT MEMORY  ·  CONSENSUS", 11, t["muted"], spacing=4)
+        + ornament(cx, 130, 100, t, "draw")
     )
     return svg(H, body, "redyyang — Apache ShenYu Committer, presently at Tencent", ANIM_CSS)
 
@@ -343,15 +341,6 @@ def particulars(t):
     return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m in PARTICULARS))
 
 
-def footer(t, today):
-    H = 54
-    date = f"{today.day} {MONTHS[today.month - 1]} {roman(today.year)}"
-    body = (ornament(W / 2, 26, 60, t)
-            + text(W / 2, 46, f"Set in Iowan Old Style  ·  refreshed daily  ·  last on {date}",
-                   12.5, t["muted"], True))
-    return svg(H, body, f"Refreshed {today.isoformat()}")
-
-
 def slug(p):
     return p["repo"].split("/")[1].lower()
 
@@ -369,7 +358,6 @@ def build_assets(out):
             files[f"entry-{slug(p)}-{th}.svg"] = entry(t, i, p, counts[i], i == len(PROJECTS) - 1)
         files[f"label-ledger-{th}.svg"] = label(t, "THE LEDGER OF DAYS")
         files[f"particulars-{th}.svg"] = particulars(t)
-        files[f"footer-{th}.svg"] = footer(t, today)
     for name, content in files.items():
         with open(os.path.join(out, name), "w") as f:
             f.write(content)
@@ -397,7 +385,6 @@ def build_readme(base):
 {pic("snake", "Contribution graph being eaten by a snake")}
 
 <a href="mailto:{EMAIL}">{pic("particulars", f"Presently at Tencent · Southwest University · {EMAIL}")}</a>
-{pic("footer", "")}
 
 </div>
 """
