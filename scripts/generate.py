@@ -6,17 +6,20 @@
 
 CI publishes dist/ to the `output` branch, then rewrites the README with
 BASE_URL pinned to that commit, so caches can never serve stale images.
-Edit PROJECTS / QUOTES / PARTICULARS below, then push.
+The two steps share the same public top-four snapshot in dist/projects.json.
+PROJECTS supplies display names and contribution summaries for known repositories.
 """
-import datetime
 import json
 import math
 import os
 import subprocess
 import sys
-from xml.sax.saxutils import escape
+import textwrap
+from collections import Counter
+from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
 
-OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "yangjj-iso")
+OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "noxlys")
 ASSET_BASE = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/output"
 EMAIL = "noxlys1235@gmail.com"
 
@@ -24,24 +27,23 @@ SERIF = ("'Iowan Old Style','Baskerville','Palatino Linotype',Palatino,'Book Ant
          "Georgia,'Times New Roman',serif")
 
 THEMES = {
-    "light": dict(ink="#2F3A30", muted="#6C7768", rule="#E3E2D8", frame="#B9C4AE",
-                  paper="#FBF7F1", accent="#B4566A", stem="#7C946F", leaf="#8FAA80",
+    "light": dict(ink="#2F3A30", muted="#586654", rule="#E3E2D8", frame="#B9C4AE",
+                  paper="#FBF7F1", accent="#A4445C", stem="#7C946F", leaf="#8FAA80",
                   leaf2="#6F8D62", petal="#EAA9B6", petal2="#F6D3DA", heart="#D8A443"),
-    "dark": dict(ink="#ECE8DF", muted="#A6AFA0", rule="#29312A", frame="#4D5D49",
+    "dark": dict(ink="#ECE8DF", muted="#B5C2AE", rule="#29312A", frame="#4D5D49",
                  paper="#131813", accent="#E28EA1", stem="#6F8F64", leaf="#7FA272",
                  leaf2="#5E8455", petal="#D6899B", petal2="#B4687B", heart="#E1B456"),
 }
 
-PROJECTS = [
-    dict(name="Apache ShenYu", role="Committer", repo="apache/shenyu",
-         desc="A Java-native API gateway for service proxy and API governance."),
-    dict(name="OpenSandbox", role="Contributor", repo="opensandbox-group/OpenSandbox",
-         desc="A secure, fast and extensible sandbox runtime for AI agents."),
-    dict(name="TencentDB Agent Memory", role="Contributor", repo="TencentCloud/TencentDB-Agent-Memory",
-         desc="A team-level memory hub for AI agents, shared across frameworks."),
-    dict(name="OpenTelemetry Java", role="Contributor", repo="open-telemetry/opentelemetry-java",
-         desc="The Java SDK for OpenTelemetry, the observability framework."),
-]
+# Contributions in the projects that have appeared on the profile.
+PROJECTS = {
+    "apache/shenyu": ("Apache ShenYu", "Mapped Kubernetes HTTPRoute filters to ShenYu plugins."),
+    "opensandbox-group/opensandbox": ("OpenSandbox", "Added an option to stop running commands on disconnect."),
+    "cloudevents/sdk-java": ("CloudEvents Java SDK", "Preserved event IDs when decoding Avro messages."),
+    "meshery/meshery": ("Meshery", "Enabled JSON and YAML output for mesheryctl version."),
+    "tencentcloud/tencentdb-agent-memory": ("TencentDB Agent Memory", "Improved Wiki imports and resource listings in the panel."),
+    "open-telemetry/opentelemetry-java": ("OpenTelemetry Java", "Added support for custom worker threads in the metric reader."),
+}
 
 QUOTES = [
     ("Simplicity is prerequisite for reliability.", "Edsger W. Dijkstra"),
@@ -56,26 +58,16 @@ PARTICULARS = [
     ("CORRESPONDENCE", EMAIL),
 ]
 
-W = 960
-NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
-          "September", "October", "November", "December"]
+W, SMALL = 960, 480
+NUMERALS = ("I", "II", "III", "IV")
+TAGLINE = "Apache ShenYu Committer · Tencent"
 
 
 # ---------------------------------------------------------------- primitives
-def roman(n):
-    out = ""
-    for v, s in ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
-                 (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
-        while n >= v:
-            out, n = out + s, n - v
-    return out
-
-
-def svg(h, body, title, style=""):
+def svg(h, body, title, style="", width=W):
     style = f"<style>{style}</style>" if style else ""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" '
-            f'viewBox="0 0 {W} {h}" role="img" aria-label="{escape(title)}">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" '
+            f'viewBox="0 0 {width} {h}" role="img" aria-label={quoteattr(title)}>'
             f'<title>{escape(title)}</title>{style}{body}</svg>\n')
 
 
@@ -203,16 +195,14 @@ ANIM_CSS = """
 .bloom{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:bloom 1s ease-out forwards}
 .draw .l{stroke-dasharray:140;stroke-dashoffset:140;animation:draw 1.6s .5s ease-out forwards}
 .draw .g{opacity:0;animation:fade .8s 1.5s ease-out forwards}
-.rise{opacity:0;animation:rise 1.1s .1s ease-out forwards}
 .petal{transform-box:fill-box;transform-origin:center;opacity:0;animation:fall linear infinite}
 @keyframes bloom{60%{transform:scale(1.08)}to{transform:scale(1)}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.75}
 88%{opacity:.6}100%{opacity:0;transform:translate(70px,330px) rotate(300deg)}}
 @media (prefers-reduced-motion:reduce){.bloom{animation:none;transform:none}
-.draw .l,.draw .g,.rise{animation:none;opacity:1;stroke-dashoffset:0}.petal{display:none}}
+.draw .l,.draw .g{animation:none;opacity:1;stroke-dashoffset:0}.petal{display:none}}
 """
 
 PETALS = [  # x, start y, duration, delay (negative = already falling on load)
@@ -222,32 +212,32 @@ PETALS = [  # x, start y, duration, delay (negative = already falling on load)
 
 
 # ---------------------------------------------------------------- sections
-def header(t, year):
+def header(t, compact=False):
+    width = SMALL if compact else W
     H = 150
-    cx = W / 2
+    cx = width / 2
     petals = "".join(
-        f'<ellipse class="petal" cx="{x}" cy="{y}" rx="4" ry="6.5" fill="{t["petal"]}" '
+        f'<ellipse class="petal" cx="{x * width / W}" cy="{y}" rx="4" ry="6.5" fill="{t["petal"]}" '
         f'style="animation-duration:{d}s;animation-delay:{dl}s"/>' for x, y, d, dl in PETALS)
     body = (
-        '<defs><clipPath id="c"><rect x="1" y="1" width="958" height="148" rx="6"/></clipPath></defs>'
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="6" fill="{t["paper"]}" stroke="{t["frame"]}"/>'
-        f'<rect x="12" y="12" width="{W - 24}" height="{H - 24}" rx="3" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
+        f'<defs><clipPath id="c"><rect x="1" y="1" width="{width - 2}" height="148" rx="6"/></clipPath></defs>'
+        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{H - 1}" rx="6" fill="{t["paper"]}" stroke="{t["frame"]}"/>'
+        f'<rect x="12" y="12" width="{width - 24}" height="{H - 24}" rx="3" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
         '<g clip-path="url(#c)">'
         f'<g transform="translate(4 4) scale(.42)">{sprig(t, 0)}</g>'
-        f'<g transform="translate({W - 4} {H - 4}) rotate(180) scale(.42)">{sprig(t, .4)}</g>'
-        f'<g transform="translate({W - 4} 4) scale(-.42 .42)">{sprig(t, .8)}</g>'
+        f'<g transform="translate({width - 4} {H - 4}) rotate(180) scale(.42)">{sprig(t, .4)}</g>'
+        f'<g transform="translate({width - 4} 4) scale(-.42 .42)">{sprig(t, .8)}</g>'
         f'<g transform="translate(4 {H - 4}) scale(.42 -.42)">{sprig(t, 1.0)}</g>'
         f'{petals}</g>'
-        '<g class="rise">'
         + text(cx, 78, "noxlys", 60, t["ink"], spacing=0.5)
-        + text(cx, 110, "Apache ShenYu Committer, presently at Tencent.", 19, t["muted"], True)
-        + '</g>'
+        + text(cx, 110, TAGLINE, 19 if compact else 22, t["muted"], True)
         + ornament(cx, 130, 100, t, "draw")
     )
-    return svg(H, body, "noxlys — Apache ShenYu Committer, presently at Tencent", ANIM_CSS)
+    return svg(H, body, f"noxlys — {TAGLINE}", ANIM_CSS, width)
 
 
-def epigraph(t):
+def epigraph(t, compact=False):
+    width = SMALL if compact else W
     H = 74
     n = len(QUOTES)
     per = 6
@@ -256,20 +246,21 @@ def epigraph(t):
     css = (f".q{{opacity:0;animation:cycle {total}s linear infinite}}"
            f"@keyframes cycle{{0%{{opacity:0}}{a:.2f}%{{opacity:1}}{b:.2f}%{{opacity:1}}"
            f"{per / total * 100:.2f}%{{opacity:0}}100%{{opacity:0}}}}"
-           "@media (prefers-reduced-motion:reduce){.q{animation:none}.q0{opacity:1}}")
+           ".q0{opacity:1}@media (prefers-reduced-motion:reduce){.q{animation:none}}")
     body = ""
     for i, (q, who) in enumerate(QUOTES):
-        body += (f'<g class="q q{i}" style="animation-delay:{i * per}s">'
-                 + text(W / 2, 36, q, 22, t["ink"], True)
-                 + text(W / 2, 60, "— " + who.upper(), 11, t["muted"], spacing=3.2)
+        body += (f'<g class="q q{i}" style="animation-delay:{i * per - 1}s">'
+                 + text(width / 2, 36, q, 19 if compact else 22, t["ink"], True)
+                 + text(width / 2, 60, "— " + who.upper(), 13, t["muted"], spacing=3.2)
                  + '</g>')
-    return svg(H, body, "Epigraph: " + " / ".join(f"{q} — {w}" for q, w in QUOTES), css)
+    return svg(H, body, "Epigraph: " + " / ".join(f"{q} — {w}" for q, w in QUOTES), css, width)
 
 
-def label(t, title, sub=None):
+def label(t, title, sub=None, compact=False):
+    width = SMALL if compact else W
     H = 62 if sub else 40
-    cx = W / 2
-    size, sp = 13.5, 5
+    cx = width / 2
+    size, sp = 16, 3 if compact else 4.5
     tw = caps_w(title, size, sp)
     y = 26
     ly = y - 4.5
@@ -281,120 +272,194 @@ def label(t, title, sub=None):
                  + leaf(x1 - sgn * 14, ly, 9, (0 if sgn > 0 else 180) + 36, t, dark=True))
     body += text(cx, y, title, size, t["ink"], spacing=sp)
     if sub:
-        body += text(cx, 52, sub, 15, t["muted"], True)
-    return svg(H, body, title.title())
+        body += text(cx, 52, sub, 18, t["muted"], True)
+    return svg(H, body, title.title() + (f" · {sub}" if sub else ""), width=width)
 
 
-def merged_count(repo):
-    try:
-        out = subprocess.run(
-            ["gh", "search", "prs", "--author", OWNER, "--repo", repo, "--merged",
-             "--limit", "1000", "--json", "number"],
-            capture_output=True, text=True, timeout=60, check=True).stdout
-        return len(json.loads(out))
-    except Exception as e:  # offline, no gh, rate limit: just omit the count
-        print(f"count unavailable for {repo}: {e}", file=sys.stderr)
-        return None
+MERGED_PRS = """
+query($login: String!, $endCursor: String) {
+  user(login: $login) {
+    pullRequests(states: MERGED, first: 100, after: $endCursor) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes { repository { nameWithOwner visibility } }
+    }
+  }
+}
+"""
 
 
-def entry(t, i, p, count, last):
-    H = 62
-    nx, tx, rx = 72, 104, W - 24
-    title_size = 25
-    role = p["role"].upper()
-    role_sp, role_size = 3, 11.5
-    title_end = tx + serif_w(p["name"], title_size) + 22
-    lead_end = rx - caps_w(role, role_size, role_sp) - 14
-    leader = ""
-    if lead_end - title_end > 20:
-        leader = (f'<line x1="{f2(title_end)}" y1="25" x2="{f2(lead_end)}" y2="25" stroke="{t["frame"]}" '
-                  f'stroke-width="1.4" stroke-dasharray="0.1 6" stroke-linecap="round"/>')
-    role_fill = t["accent"] if p["role"] == "Committer" else t["muted"]
-    body = (text(nx, 29, NUMERALS[i] + ".", 17, t["accent"], anchor="end")
-            + text(tx, 29, p["name"], title_size, t["ink"], anchor="start")
-            + leader
-            + text(rx, 29, role, role_size, role_fill, spacing=role_sp, anchor="end")
-            + text(tx, 51, p["desc"], 15.5, t["muted"], True, anchor="start"))
-    if count:
-        noun = "pull request" if count == 1 else "pull requests"
-        body += text(rx, 51, f"{count} merged {noun}", 13, t["accent"], True, anchor="end")
+def top_projects(pages):
+    """Rank external public repositories. Never publish a partial result."""
+    if not pages:
+        raise ValueError("No merged pull request data")
+    counts = Counter()
+    seen = 0
+    for page in pages:
+        if page.get("errors"):
+            raise ValueError("GitHub returned errors while reading merged pull requests")
+        prs = page["data"]["user"]["pullRequests"]
+        seen += len(prs["nodes"])
+        for node in prs["nodes"]:
+            repo = node and node["repository"]
+            if repo and repo["visibility"] == "PUBLIC":
+                name = repo["nameWithOwner"]
+                if name.split("/")[0].casefold() != OWNER.casefold():
+                    counts[name] += 1
+    if prs["pageInfo"]["hasNextPage"] or seen != prs["totalCount"]:
+        raise ValueError("Incomplete merged pull request history")
+    if len(counts) < len(NUMERALS):
+        raise ValueError("Too few public projects to replace the existing profile")
+    order = sorted(counts, key=lambda name: (-counts[name], name.casefold()))
+    return [{"repo": name, "count": counts[name]} for name in order[:len(NUMERALS)]]
+
+
+def fetch_projects():
+    result = subprocess.run(
+        ["gh", "api", "graphql", "--paginate", "--slurp", "-f", f"login={OWNER}",
+         "-f", f"query={MERGED_PRS}"],
+        capture_output=True, text=True, timeout=90, check=True)
+    return top_projects(json.loads(result.stdout))
+
+
+def details(repo):
+    key = repo.casefold()
+    role = "Committer" if key == "apache/shenyu" else "Contributor"
+    owner, name = repo.split("/")
+    title, summary = PROJECTS.get(key, (name, f"Open source contributions to {owner}."))
+    return title, role, summary
+
+
+def entry(t, index, project, last, compact=False):
+    """One row with independent links for the project and its merged PRs."""
+    title, role, summary = details(project["repo"])
+    rank, count = NUMERALS[index], project["count"]
+    w, h = (SMALL * 4 // 5, 89) if compact else (W * 4 // 5, 80)
+    tx = 52 if compact else 83
+    ty = 28 if compact else 34
+    size = 23 if compact else 30
+    role_color = t["accent"] if role == "Committer" else t["muted"]
+    title_space = w - tx - (12 if compact else 177)
+    # Keep exceptionally long repository names inside the title column.
+    display = title if len(title) <= 32 else title[:31] + "…"
+    size = min(size, int(title_space / serif_w(display, 1)))
+    left = (text(tx / 2, ty, rank + ".", 18 if compact else 22, t["accent"])
+            + text(tx, ty, display, size, t["ink"], anchor="start"))
+    if compact:
+        for line, words in enumerate(textwrap.wrap(summary, width=31, max_lines=2, placeholder="…")):
+            left += text(tx, 53 + line * 21, words, 17, t["muted"], True, anchor="start")
+    else:
+        start = tx + serif_w(display, size) + 18
+        end = w - caps_w(role, 12, 2.4) - 17
+        if end > start:
+            left += (f'<line x1="{f2(start)}" y1="29" x2="{f2(end)}" y2="29" '
+                     f'stroke="{t["frame"]}" stroke-width="1.8" stroke-dasharray="0.1 7" stroke-linecap="round"/>')
+        left += text(w - 2, 33, role.upper(), 12, role_color, spacing=2.4, anchor="end")
+        left += text(tx, 63, summary, 20, t["muted"], True, anchor="start")
+    cw = w // 4
+    cx = cw / 2 + (3 if compact else 11)
+    right = (f'<path d="M{cw // 8} 15 V{h - 15}" stroke="{t["rule"]}"/>'
+             + text(cx, 44 if compact else 41, str(count), 30 if compact else 40, t["accent"])
+             + text(cx, 63, "PRs" if compact else "MERGED PRs",
+                    14 if compact else 12, t["muted"], spacing=1.8))
     if not last:
-        body += f'<line x1="{tx}" y1="{H - 0.5}" x2="{rx}" y2="{H - 0.5}" stroke="{t["rule"]}"/>'
-    return svg(H, body, f'{NUMERALS[i]}. {p["name"]} — {p["role"]}')
+        left += f'<path d="M{tx} {h - .5} H{w}" stroke="{t["rule"]}"/>'
+        right += f'<path d="M0 {h - .5} H{cw - 10}" stroke="{t["rule"]}"/>'
+    return (svg(h, left, f"{rank}. {title} — {role}. {summary}", width=w),
+            svg(h, right, f"{count} merged pull requests in {title}", width=cw))
 
 
-def particulars(t):
-    H = 78
-    col = W / len(PARTICULARS)
-    body = (f'<line x1="0" y1="6" x2="{W}" y2="6" stroke="{t["frame"]}"/>'
-            f'<line x1="0" y1="{H - 6}" x2="{W}" y2="{H - 6}" stroke="{t["frame"]}"/>')
-    for x, y, flip in ((0, 6, 1), (W, 6, -1), (0, H - 6, 1), (W, H - 6, -1)):
+def particulars(t, compact=False):
+    width, H = (SMALL, 108) if compact else (W, 78)
+    col = width / (2 if compact else len(PARTICULARS))
+    body = (f'<line x1="0" y1="6" x2="{width}" y2="6" stroke="{t["frame"]}"/>'
+            f'<line x1="0" y1="{H - 6}" x2="{width}" y2="{H - 6}" stroke="{t["frame"]}"/>')
+    for x, y, flip in ((0, 6, 1), (width, 6, -1), (0, H - 6, 1), (width, H - 6, -1)):
         body += leaf(x + flip * 4, y, 13, 0 if flip > 0 else 180, t)
-    body += flower(W / 2, 6, 7, t, cls="") + flower(W / 2, H - 6, 7, t, cls="", rot=36)
+    body += flower(width / 2, 6, 7, t, cls="") + flower(width / 2, H - 6, 7, t, cls="", rot=36)
     for i, (cap, main) in enumerate(PARTICULARS):
+        if compact and main == EMAIL:
+            body += text(width / 2, 86, main, 18, t["accent"], True)
+            continue
         cx = col * i + col / 2
         if i:
-            body += f'<line x1="{col * i}" y1="22" x2="{col * i}" y2="{H - 22}" stroke="{t["rule"]}"/>'
+            body += f'<line x1="{col * i}" y1="22" x2="{col * i}" y2="56" stroke="{t["rule"]}"/>'
         size = 22 if len(main) < 16 else 19
-        body += (text(cx, 34, cap, 11, t["accent"], spacing=3.5)
+        body += (text(cx, 34, cap, 13, t["accent"], spacing=3.5)
                  + text(cx, 59, main, size, t["ink"]))
-    return svg(H, body, "Particulars: " + "; ".join(f"{c.title()}: {m}" for c, m in PARTICULARS))
+    return svg(H, body, " · ".join(main for _, main in PARTICULARS), width=width)
 
 
-def slug(p):
-    return p["repo"].split("/")[1].lower()
+def build_assets(out, projects):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for theme, t in THEMES.items():
+        for compact in (False, True):
+            suffix = "-small" if compact else ""
+            files = {
+                "header": header(t, compact),
+                "label-oss": label(t, "OPEN SOURCE", "Top four projects by merged pull requests", compact),
+                "label-ledger": label(t, "THE LEDGER OF DAYS", compact=compact),
+                "epigraph": epigraph(t, compact),
+                "particulars": particulars(t, compact),
+            }
+            for index, project in enumerate(projects):
+                name = f"entry-{index + 1}"
+                left, right = entry(t, index, project, index == len(projects) - 1, compact)
+                files[name] = left
+                files[name + "-count"] = right
+            for name, content in files.items():
+                (out / f"{name}{suffix}-{theme}.svg").write_text(content, encoding="utf-8")
+    # Share one snapshot so the images and links always refer to the same projects.
+    (out / "projects.json").write_text(json.dumps(projects, indent=2) + "\n", encoding="utf-8")
+    print("Featured public contributions:", projects)
 
 
-def build_assets(out):
-    os.makedirs(out, exist_ok=True)
-    today = datetime.date.today()
-    counts = [merged_count(p["repo"]) for p in PROJECTS]
-    files = {}
-    for th, t in THEMES.items():
-        files[f"header-{th}.svg"] = header(t, today.year)
-        files[f"epigraph-{th}.svg"] = epigraph(t)
-        files[f"label-oss-{th}.svg"] = label(t, "OPEN SOURCE")
-        for i, p in enumerate(PROJECTS):
-            files[f"entry-{slug(p)}-{th}.svg"] = entry(t, i, p, counts[i], i == len(PROJECTS) - 1)
-        files[f"label-ledger-{th}.svg"] = label(t, "THE LEDGER OF DAYS")
-        files[f"particulars-{th}.svg"] = particulars(t)
-    for name, content in files.items():
-        with open(os.path.join(out, name), "w") as f:
-            f.write(content)
-    print(f"wrote {len(files)} files to {out}; merged PR counts: {counts}")
+def build_readme(base, projects):
+    def pic(name, alt, width=100, responsive=True):
+        small = ""
+        if responsive:
+            small = (f'<source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="{base}/{name}-small-dark.svg">'
+                     f'<source media="(max-width: 680px)" srcset="{base}/{name}-small-light.svg">')
+        return (f'<picture>{small}<source media="(prefers-color-scheme: dark)" srcset="{base}/{name}-dark.svg">'
+                f'<img src="{base}/{name}-light.svg" width="{width}%" alt={quoteattr(alt)}></picture>')
 
+    rows = []
+    for rank, project in enumerate(projects, 1):
+        repo, count = project["repo"], project["count"]
+        title, role, summary = details(repo)
+        url = f"https://github.com/{repo}"
+        prs = f"{url}/pulls?q=is%3Apr+is%3Amerged+author%3A{OWNER}"
+        left = pic(f"entry-{rank}", f"{rank}. {title} — {role}. {summary}", 80)
+        right = pic(f"entry-{rank}-count", f"{count} merged pull requests in {title}", 20)
+        rows.append(f'<a href="{url}">{left}</a><a href="{prs}">{right}</a>')
 
-def build_readme(base):
-    def pic(name, alt):
-        return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}/{name}-dark.svg">'
-                f'<img src="{base}/{name}-light.svg" width="100%" alt="{escape(alt)}"></picture>')
+    entries = "<br>\n".join(rows)
+    return f"""<div align="center">
 
-    entries = "\n".join(
-        f'<a href="https://github.com/{p["repo"]}">{pic("entry-" + slug(p), p["name"] + " — " + p["role"])}</a>'
-        for p in PROJECTS)
-    readme = f"""<div align="center">
+{pic("header", f"noxlys — {TAGLINE}")}
 
-{pic("header", "noxlys — Apache ShenYu Committer, presently at Tencent")}
+{pic("label-oss", "Open source · Top four projects by merged pull requests")}
 
-{pic("epigraph", "Epigraph")}
-
-{pic("label-oss", "Open source")}
 {entries}
 
 {pic("label-ledger", "The ledger of days")}
-{pic("snake", "Contribution graph being eaten by a snake")}
+{pic("snake", "GitHub contribution activity over the past year", responsive=False)}
 
-<a href="mailto:{EMAIL}">{pic("particulars", f"Presently at Tencent · Southwest University · {EMAIL}")}</a>
+{pic("epigraph", "Rotating quotes on software development")}
+
+<a href="mailto:{EMAIL}">{pic("particulars", f"Tencent · Southwest University · {EMAIL}")}</a>
 
 </div>
 """
-    with open("README.md", "w") as f:
-        f.write(readme)
-    print(f"wrote README.md (assets from {base})")
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--readme"]:
-        build_readme(sys.argv[2] if len(sys.argv) > 2 else ASSET_BASE)
+        snapshot = Path(sys.argv[3] if len(sys.argv) > 3 else "dist") / "projects.json"
+        base = sys.argv[2] if len(sys.argv) > 2 else ASSET_BASE
+        projects = json.loads(snapshot.read_text(encoding="utf-8"))
+        Path("README.md").write_text(build_readme(base, projects), encoding="utf-8")
+        print(f"wrote README.md (assets from {base})")
     else:
-        build_assets(sys.argv[1] if len(sys.argv) > 1 else "dist")
+        build_assets(sys.argv[1] if len(sys.argv) > 1 else "dist", fetch_projects())
