@@ -229,8 +229,8 @@ def header(t, compact=False):
         f'<g transform="translate({width - 4} 4) scale(-.42 .42)">{sprig(t, .8)}</g>'
         f'<g transform="translate(4 {H - 4}) scale(.42 -.42)">{sprig(t, 1.0)}</g>'
         f'{petals}</g>'
-        + text(cx, 78, "noxlys", 60, t["ink"], spacing=0.5)
-        + text(cx, 110, TAGLINE, 19 if compact else 22, t["muted"], True)
+        + text(cx, 76, "noxlys", 52, t["ink"], spacing=0.5)
+        + text(cx, 106, TAGLINE, 18 if compact else 20, t["muted"], True)
         + ornament(cx, 130, 100, t, "draw")
     )
     return svg(H, body, f"noxlys — {TAGLINE}", ANIM_CSS, width)
@@ -250,7 +250,7 @@ def epigraph(t, compact=False):
     body = ""
     for i, (q, who) in enumerate(QUOTES):
         body += (f'<g class="q q{i}" style="animation-delay:{i * per - 1}s">'
-                 + text(width / 2, 36, q, 19 if compact else 22, t["ink"], True)
+                 + text(width / 2, 36, q, 18 if compact else 20, t["ink"], True)
                  + text(width / 2, 60, "— " + who.upper(), 13, t["muted"], spacing=3.2)
                  + '</g>')
     return svg(H, body, "Epigraph: " + " / ".join(f"{q} — {w}" for q, w in QUOTES), css, width)
@@ -260,7 +260,7 @@ def label(t, title, sub=None, compact=False):
     width = SMALL if compact else W
     H = 62 if sub else 40
     cx = width / 2
-    size, sp = 16, 3 if compact else 4.5
+    size, sp = 15, 3 if compact else 4.5
     tw = caps_w(title, size, sp)
     y = 26
     ly = y - 4.5
@@ -272,7 +272,7 @@ def label(t, title, sub=None, compact=False):
                  + leaf(x1 - sgn * 14, ly, 9, (0 if sgn > 0 else 180) + 36, t, dark=True))
     body += text(cx, y, title, size, t["ink"], spacing=sp)
     if sub:
-        body += text(cx, 52, sub, 18, t["muted"], True)
+        body += text(cx, 52, sub, 17 if compact else 16, t["muted"], True)
     return svg(H, body, title.title() + (f" · {sub}" if sub else ""), width=width)
 
 
@@ -337,17 +337,17 @@ def entry(t, index, project, last, compact=False):
     w, h = (SMALL * 4 // 5, 89) if compact else (W * 4 // 5, 80)
     tx = 52 if compact else 83
     ty = 28 if compact else 34
-    size = 23 if compact else 30
+    size = 21 if compact else 26
     role_color = t["accent"] if role == "Committer" else t["muted"]
     title_space = w - tx - (12 if compact else 177)
     # Keep exceptionally long repository names inside the title column.
     display = title if len(title) <= 32 else title[:31] + "…"
     size = min(size, int(title_space / serif_w(display, 1)))
-    left = (text(tx / 2, ty, rank + ".", 18 if compact else 22, t["accent"])
+    left = (text(tx / 2, ty, rank + ".", 17 if compact else 20, t["accent"])
             + text(tx, ty, display, size, t["ink"], anchor="start"))
     if compact:
         for line, words in enumerate(textwrap.wrap(summary, width=31, max_lines=2, placeholder="…")):
-            left += text(tx, 53 + line * 21, words, 17, t["muted"], True, anchor="start")
+            left += text(tx, 53 + line * 21, words, 16, t["muted"], True, anchor="start")
     else:
         start = tx + serif_w(display, size) + 18
         end = w - caps_w(role, 12, 2.4) - 17
@@ -355,11 +355,11 @@ def entry(t, index, project, last, compact=False):
             left += (f'<line x1="{f2(start)}" y1="29" x2="{f2(end)}" y2="29" '
                      f'stroke="{t["frame"]}" stroke-width="1.8" stroke-dasharray="0.1 7" stroke-linecap="round"/>')
         left += text(w - 2, 33, role.upper(), 12, role_color, spacing=2.4, anchor="end")
-        left += text(tx, 63, summary, 20, t["muted"], True, anchor="start")
+        left += text(tx, 63, summary, 18, t["muted"], True, anchor="start")
     cw = w // 4
     cx = cw / 2 + (3 if compact else 11)
     right = (f'<path d="M{cw // 8} 15 V{h - 15}" stroke="{t["rule"]}"/>'
-             + text(cx, 44 if compact else 41, str(count), 30 if compact else 40, t["accent"])
+             + text(cx, 44 if compact else 41, str(count), 27 if compact else 34, t["accent"])
              + text(cx, 63, "PRs" if compact else "MERGED PRs",
                     14 if compact else 12, t["muted"], spacing=1.8))
     if not last:
@@ -379,12 +379,12 @@ def particulars(t, compact=False):
     body += flower(width / 2, 6, 7, t, cls="") + flower(width / 2, H - 6, 7, t, cls="", rot=36)
     for i, (cap, main) in enumerate(PARTICULARS):
         if compact and main == EMAIL:
-            body += text(width / 2, 86, main, 18, t["accent"], True)
+            body += text(width / 2, 86, main, 17, t["accent"], True)
             continue
         cx = col * i + col / 2
         if i:
             body += f'<line x1="{col * i}" y1="22" x2="{col * i}" y2="56" stroke="{t["rule"]}"/>'
-        size = 22 if len(main) < 16 else 19
+        size = 20 if len(main) < 16 else 18
         body += (text(cx, 34, cap, 13, t["accent"], spacing=3.5)
                  + text(cx, 59, main, size, t["ink"]))
     return svg(H, body, " · ".join(main for _, main in PARTICULARS), width=width)
