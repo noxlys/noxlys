@@ -59,6 +59,7 @@ PARTICULARS = [
 ]
 
 W, SMALL = 960, 480
+TEXT_SCALE = 0.5
 NUMERALS = ("I", "II", "III", "IV")
 TAGLINE = "Apache ShenYu Committer · Tencent"
 
@@ -73,8 +74,8 @@ def svg(h, body, title, style="", width=W):
 
 def text(x, y, s, size, fill, italic=False, spacing=0, anchor="middle", weight=400, extra=""):
     st = ' font-style="italic"' if italic else ""
-    return (f'<text x="{x}" y="{y}" font-family="{SERIF}" font-size="{size}" font-weight="{weight}"'
-            f'{st} letter-spacing="{spacing}" fill="{fill}" text-anchor="{anchor}" {extra}>'
+    return (f'<text x="{x}" y="{y}" font-family="{SERIF}" font-size="{size * TEXT_SCALE:g}" font-weight="{weight}"'
+            f'{st} letter-spacing="{spacing * TEXT_SCALE:g}" fill="{fill}" text-anchor="{anchor}" {extra}>'
             f'{escape(s)}</text>')
 
 
@@ -261,9 +262,9 @@ def label(t, title, sub=None, compact=False):
     H = 62 if sub else 40
     cx = width / 2
     size, sp = 15, 3 if compact else 4.5
-    tw = caps_w(title, size, sp)
+    tw = caps_w(title, size, sp) * TEXT_SCALE
     y = 26
-    ly = y - 4.5
+    ly = y - 4.5 * TEXT_SCALE
     body = ""
     for sgn in (-1, 1):
         x0, x1 = cx + sgn * (tw / 2 + 22), cx + sgn * (tw / 2 + 92)
@@ -349,8 +350,8 @@ def entry(t, index, project, last, compact=False):
         for line, words in enumerate(textwrap.wrap(summary, width=31, max_lines=2, placeholder="…")):
             left += text(tx, 53 + line * 21, words, 16, t["muted"], True, anchor="start")
     else:
-        start = tx + serif_w(display, size) + 18
-        end = w - caps_w(role, 12, 2.4) - 17
+        start = tx + serif_w(display, size) * TEXT_SCALE + 18
+        end = w - caps_w(role, 12, 2.4) * TEXT_SCALE - 17
         if end > start:
             left += (f'<line x1="{f2(start)}" y1="29" x2="{f2(end)}" y2="29" '
                      f'stroke="{t["frame"]}" stroke-width="1.8" stroke-dasharray="0.1 7" stroke-linecap="round"/>')
