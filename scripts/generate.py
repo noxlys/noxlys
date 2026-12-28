@@ -215,31 +215,31 @@ PETALS = [  # x, start y, duration, delay (negative = already falling on load)
 # ---------------------------------------------------------------- sections
 def header(t, compact=False):
     width = SMALL if compact else W
-    H = 150
+    H = 96
     cx = width / 2
     petals = "".join(
         f'<ellipse class="petal" cx="{x * width / W}" cy="{y}" rx="4" ry="6.5" fill="{t["petal"]}" '
         f'style="animation-duration:{d}s;animation-delay:{dl}s"/>' for x, y, d, dl in PETALS)
     body = (
-        f'<defs><clipPath id="c"><rect x="1" y="1" width="{width - 2}" height="148" rx="6"/></clipPath></defs>'
+        f'<defs><clipPath id="c"><rect x="1" y="1" width="{width - 2}" height="{H - 2}" rx="6"/></clipPath></defs>'
         f'<rect x="0.5" y="0.5" width="{width - 1}" height="{H - 1}" rx="6" fill="{t["paper"]}" stroke="{t["frame"]}"/>'
-        f'<rect x="12" y="12" width="{width - 24}" height="{H - 24}" rx="3" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
+        f'<rect x="8" y="8" width="{width - 16}" height="{H - 16}" rx="3" fill="none" stroke="{t["frame"]}" stroke-width=".6"/>'
         '<g clip-path="url(#c)">'
-        f'<g transform="translate(4 4) scale(.42)">{sprig(t, 0)}</g>'
-        f'<g transform="translate({width - 4} {H - 4}) rotate(180) scale(.42)">{sprig(t, .4)}</g>'
-        f'<g transform="translate({width - 4} 4) scale(-.42 .42)">{sprig(t, .8)}</g>'
-        f'<g transform="translate(4 {H - 4}) scale(.42 -.42)">{sprig(t, 1.0)}</g>'
+        f'<g transform="translate(4 4) scale(.26)">{sprig(t, 0)}</g>'
+        f'<g transform="translate({width - 4} {H - 4}) rotate(180) scale(.26)">{sprig(t, .4)}</g>'
+        f'<g transform="translate({width - 4} 4) scale(-.26 .26)">{sprig(t, .8)}</g>'
+        f'<g transform="translate(4 {H - 4}) scale(.26 -.26)">{sprig(t, 1.0)}</g>'
         f'{petals}</g>'
-        + text(cx, 76, "noxlys", 52, t["ink"], spacing=0.5)
-        + text(cx, 106, TAGLINE, 18 if compact else 20, t["muted"], True)
-        + ornament(cx, 130, 100, t, "draw")
+        + text(cx, 39, "noxlys", 52, t["ink"], spacing=0.5)
+        + text(cx, 56, TAGLINE, 18 if compact else 20, t["muted"], True)
+        + ornament(cx, 73, 72, t, "draw")
     )
     return svg(H, body, f"noxlys — {TAGLINE}", ANIM_CSS, width)
 
 
 def epigraph(t, compact=False):
     width = SMALL if compact else W
-    H = 74
+    H = 34
     n = len(QUOTES)
     per = 6
     total = per * n
@@ -251,29 +251,29 @@ def epigraph(t, compact=False):
     body = ""
     for i, (q, who) in enumerate(QUOTES):
         body += (f'<g class="q q{i}" style="animation-delay:{i * per - 1}s">'
-                 + text(width / 2, 36, q, 18 if compact else 20, t["ink"], True)
-                 + text(width / 2, 60, "— " + who.upper(), 13, t["muted"], spacing=3.2)
+                 + text(width / 2, 14, q, 18 if compact else 20, t["ink"], True)
+                 + text(width / 2, 26, "— " + who.upper(), 13, t["muted"], spacing=3.2)
                  + '</g>')
     return svg(H, body, "Epigraph: " + " / ".join(f"{q} — {w}" for q, w in QUOTES), css, width)
 
 
 def label(t, title, sub=None, compact=False):
     width = SMALL if compact else W
-    H = 62 if sub else 40
+    H = 36 if sub else 24
     cx = width / 2
     size, sp = 15, 3 if compact else 4.5
     tw = caps_w(title, size, sp) * TEXT_SCALE
-    y = 26
+    y = 15
     ly = y - 4.5 * TEXT_SCALE
     body = ""
     for sgn in (-1, 1):
-        x0, x1 = cx + sgn * (tw / 2 + 22), cx + sgn * (tw / 2 + 92)
+        x0, x1 = cx + sgn * (tw / 2 + 12), cx + sgn * (tw / 2 + 62)
         body += (f'<line x1="{f2(x0)}" y1="{ly}" x2="{f2(x1)}" y2="{ly}" stroke="{t["stem"]}" stroke-width="1"/>'
                  + leaf(x1, ly, 12, (0 if sgn > 0 else 180) - 32, t)
                  + leaf(x1 - sgn * 14, ly, 9, (0 if sgn > 0 else 180) + 36, t, dark=True))
     body += text(cx, y, title, size, t["ink"], spacing=sp)
     if sub:
-        body += text(cx, 52, sub, 17 if compact else 16, t["muted"], True)
+        body += text(cx, 28, sub, 17 if compact else 16, t["muted"], True)
     return svg(H, body, title.title() + (f" · {sub}" if sub else ""), width=width)
 
 
@@ -335,33 +335,33 @@ def entry(t, index, project, last, compact=False):
     """One row with independent links for the project and its merged PRs."""
     title, role, summary = details(project["repo"])
     rank, count = NUMERALS[index], project["count"]
-    w, h = (SMALL * 4 // 5, 89) if compact else (W * 4 // 5, 80)
+    w, h = (SMALL * 4 // 5, 48) if compact else (W * 4 // 5, 44)
     tx = 52 if compact else 83
-    ty = 28 if compact else 34
+    ty = 15 if compact else 18
     size = 21 if compact else 26
     role_color = t["accent"] if role == "Committer" else t["muted"]
     title_space = w - tx - (12 if compact else 177)
     # Keep exceptionally long repository names inside the title column.
     display = title if len(title) <= 32 else title[:31] + "…"
     size = min(size, int(title_space / serif_w(display, 1)))
-    left = (text(tx / 2, ty, rank + ".", 17 if compact else 20, t["accent"])
+    left = (text(tx - (18 if compact else 24), ty, rank + ".", 17 if compact else 20, t["accent"])
             + text(tx, ty, display, size, t["ink"], anchor="start"))
     if compact:
         for line, words in enumerate(textwrap.wrap(summary, width=31, max_lines=2, placeholder="…")):
-            left += text(tx, 53 + line * 21, words, 16, t["muted"], True, anchor="start")
+            left += text(tx, 28 + line * 11, words, 16, t["muted"], True, anchor="start")
     else:
-        start = tx + serif_w(display, size) * TEXT_SCALE + 18
-        end = w - caps_w(role, 12, 2.4) * TEXT_SCALE - 17
+        start = tx + serif_w(display, size) * TEXT_SCALE + 10
+        end = w - caps_w(role, 12, 2.4) * TEXT_SCALE - 9
         if end > start:
-            left += (f'<line x1="{f2(start)}" y1="29" x2="{f2(end)}" y2="29" '
+            left += (f'<line x1="{f2(start)}" y1="{ty - 3}" x2="{f2(end)}" y2="{ty - 3}" '
                      f'stroke="{t["frame"]}" stroke-width="1.8" stroke-dasharray="0.1 7" stroke-linecap="round"/>')
-        left += text(w - 2, 33, role.upper(), 12, role_color, spacing=2.4, anchor="end")
-        left += text(tx, 63, summary, 18, t["muted"], True, anchor="start")
+        left += text(w - 2, ty - 1, role.upper(), 12, role_color, spacing=2.4, anchor="end")
+        left += text(tx, 32, summary, 18, t["muted"], True, anchor="start")
     cw = w // 4
     cx = cw / 2 + (3 if compact else 11)
-    right = (f'<path d="M{cw // 8} 15 V{h - 15}" stroke="{t["rule"]}"/>'
-             + text(cx, 44 if compact else 41, str(count), 27 if compact else 34, t["accent"])
-             + text(cx, 63, "PRs" if compact else "MERGED PRs",
+    right = (f'<path d="M{cw // 8} 8 V{h - 8}" stroke="{t["rule"]}"/>'
+             + text(cx, 23 if compact else 22, str(count), 27 if compact else 34, t["accent"])
+             + text(cx, 35 if compact else 33, "PRs" if compact else "MERGED PRs",
                     14 if compact else 12, t["muted"], spacing=1.8))
     if not last:
         left += f'<path d="M{tx} {h - .5} H{w}" stroke="{t["rule"]}"/>'
@@ -371,23 +371,23 @@ def entry(t, index, project, last, compact=False):
 
 
 def particulars(t, compact=False):
-    width, H = (SMALL, 108) if compact else (W, 78)
+    width, H = (SMALL, 66) if compact else (W, 52)
     col = width / (2 if compact else len(PARTICULARS))
     body = (f'<line x1="0" y1="6" x2="{width}" y2="6" stroke="{t["frame"]}"/>'
             f'<line x1="0" y1="{H - 6}" x2="{width}" y2="{H - 6}" stroke="{t["frame"]}"/>')
     for x, y, flip in ((0, 6, 1), (width, 6, -1), (0, H - 6, 1), (width, H - 6, -1)):
         body += leaf(x + flip * 4, y, 13, 0 if flip > 0 else 180, t)
-    body += flower(width / 2, 6, 7, t, cls="") + flower(width / 2, H - 6, 7, t, cls="", rot=36)
+    body += flower(width / 2, 6, 5, t, cls="") + flower(width / 2, H - 6, 5, t, cls="", rot=36)
     for i, (cap, main) in enumerate(PARTICULARS):
         if compact and main == EMAIL:
-            body += text(width / 2, 86, main, 17, t["accent"], True)
+            body += text(width / 2, 48, main, 17, t["accent"], True)
             continue
         cx = col * i + col / 2
         if i:
-            body += f'<line x1="{col * i}" y1="22" x2="{col * i}" y2="56" stroke="{t["rule"]}"/>'
+            body += f'<line x1="{col * i}" y1="15" x2="{col * i}" y2="37" stroke="{t["rule"]}"/>'
         size = 20 if len(main) < 16 else 18
-        body += (text(cx, 34, cap, 13, t["accent"], spacing=3.5)
-                 + text(cx, 59, main, size, t["ink"]))
+        body += (text(cx, 21, cap, 13, t["accent"], spacing=3.5)
+                 + text(cx, 34, main, size, t["ink"]))
     return svg(H, body, " · ".join(main for _, main in PARTICULARS), width=width)
 
 
@@ -435,24 +435,17 @@ def build_readme(base, projects):
         right = pic(f"entry-{rank}-count", f"{count} merged pull requests in {title}", 20)
         rows.append(f'<a href="{url}">{left}</a><a href="{prs}">{right}</a>')
 
-    entries = "<br>\n".join(rows)
-    return f"""<div align="center">
-
-{pic("header", f"noxlys — {TAGLINE}")}
-
-{pic("label-oss", "Open source · Top four projects by merged pull requests")}
-
-{entries}
-
-{pic("label-ledger", "The ledger of days")}
-{pic("snake", "GitHub contribution activity over the past year", responsive=False)}
-
-{pic("epigraph", "Rotating quotes on software development")}
-
-<a href="mailto:{EMAIL}">{pic("particulars", f"Tencent · Southwest University · {EMAIL}")}</a>
-
-</div>
-"""
+    # Single line breaks avoid GitHub's paragraph margins between the SVGs.
+    sections = [
+        pic("header", f"noxlys — {TAGLINE}"),
+        pic("label-oss", "Open source · Top four projects by merged pull requests"),
+        *rows,
+        pic("label-ledger", "The ledger of days"),
+        pic("snake", "GitHub contribution activity over the past year", responsive=False),
+        pic("epigraph", "Rotating quotes on software development"),
+        f'<a href="mailto:{EMAIL}">{pic("particulars", f"Tencent · Southwest University · {EMAIL}")}</a>',
+    ]
+    return '<div align="center">\n\n' + "<br>\n".join(sections) + "\n\n</div>\n"
 
 
 if __name__ == "__main__":
