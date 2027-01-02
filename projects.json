@@ -1,0 +1,18 @@
+[
+  {
+    "repo": "apache/shenyu",
+    "count": 110
+  },
+  {
+    "repo": "opensandbox-group/OpenSandbox",
+    "count": 42
+  },
+  {
+    "repo": "meshery/meshery",
+    "count": 19
+  },
+  {
+    "repo": "cloudevents/sdk-java",
+    "count": 14
+  }
+]
